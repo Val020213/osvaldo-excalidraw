@@ -2,6 +2,9 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { UploadIcon } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 
 type ExcalidrawFile = {
   type?: string;
@@ -22,11 +25,9 @@ export default function ImportButton() {
   const input = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   async function importFile(file: File) {
     setBusy(true);
-    setError(null);
     try {
       const data = JSON.parse(await file.text()) as ExcalidrawFile;
       if (data.type !== "excalidraw" || !Array.isArray(data.elements)) {
@@ -45,16 +46,16 @@ export default function ImportButton() {
       await send(`/api/drawings/${id}/scene`, "PUT", { elements, appState });
       router.push(`/d/${id}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      toast.error(`Import failed: ${err instanceof Error ? err.message : String(err)}`);
       setBusy(false);
     }
   }
 
   return (
     <>
-      <button type="button" className="btn" disabled={busy} onClick={() => input.current?.click()}>
-        {busy ? "Importing…" : "Import .excalidraw"}
-      </button>
+      <Button variant="outline" disabled={busy} onClick={() => input.current?.click()}>
+        <UploadIcon /> {busy ? "Importing…" : "Import"}
+      </Button>
       <input
         ref={input}
         type="file"
@@ -66,7 +67,6 @@ export default function ImportButton() {
           if (file) importFile(file);
         }}
       />
-      {error && <p className="w-full text-sm text-red-600">Import failed: {error}</p>}
     </>
   );
 }

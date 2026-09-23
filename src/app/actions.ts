@@ -13,9 +13,9 @@ export async function createDrawing(formData: FormData) {
   redirect(`/d/${meta.id}`);
 }
 
-export async function renameDrawing(id: string, formData: FormData) {
+export async function renameDrawing(id: string, title: string) {
   await requireAuth();
-  await store.renameDrawing(id, String(formData.get("title") ?? ""));
+  await store.renameDrawing(id, title);
   revalidatePath("/");
 }
 
