@@ -26,6 +26,7 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
+  AlertDialogMedia,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -37,6 +38,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 function timeAgo(ms: number): string {
@@ -78,12 +80,13 @@ export default function DrawingCard({ drawing }: { drawing: DrawingMeta }) {
   }
 
   return (
-    <Card className={pending ? "opacity-60 transition-opacity" : "transition-opacity"}>
+    <Card aria-busy={pending}>
       <CardHeader>
-        <CardTitle className="truncate">
+        <CardTitle className="flex items-center gap-2 truncate">
           <Link href={`/d/${drawing.id}`} className="hover:underline">
             {drawing.title}
           </Link>
+          {pending && <Spinner className="text-muted-foreground" />}
         </CardTitle>
         <CardDescription suppressHydrationWarning>Edited {timeAgo(drawing.updatedAt)}</CardDescription>
         <CardAction>
@@ -181,8 +184,11 @@ export default function DrawingCard({ drawing }: { drawing: DrawingMeta }) {
       </Dialog>
 
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent size="sm">
           <AlertDialogHeader>
+            <AlertDialogMedia className="bg-destructive/10 text-destructive dark:bg-destructive/20">
+              <Trash2Icon />
+            </AlertDialogMedia>
             <AlertDialogTitle>Delete &ldquo;{drawing.title}&rdquo;?</AlertDialogTitle>
             <AlertDialogDescription>
               This permanently deletes the drawing and its images. Its public link stops working.

@@ -1,15 +1,26 @@
 "use client";
 
+import { useFormStatus } from "react-dom";
 import { PlusIcon } from "lucide-react";
 import { createDrawing } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 
-export default function CreateDrawingDialog() {
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" disabled={pending}>
+      {pending && <Spinner />} Create
+    </Button>
+  );
+}
+
+export default function CreateDrawingDialog({ variant }: { variant?: "default" | "outline" }) {
   return (
     <Dialog>
-      <DialogTrigger render={<Button />}>
+      <DialogTrigger render={<Button variant={variant} />}>
         <PlusIcon /> New drawing
       </DialogTrigger>
       <DialogContent className="sm:max-w-sm">
@@ -19,7 +30,7 @@ export default function CreateDrawingDialog() {
           </DialogHeader>
           <Input name="title" placeholder="Untitled" autoFocus aria-label="Title" />
           <DialogFooter>
-            <Button type="submit">Create</Button>
+            <SubmitButton />
           </DialogFooter>
         </form>
       </DialogContent>

@@ -6,6 +6,7 @@ import { Excalidraw, hashElementsVersion, serializeAsJSON } from "@excalidraw/ex
 import type { OrderedExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type { AppState, BinaryFiles } from "@excalidraw/excalidraw/types";
 import "@excalidraw/excalidraw/index.css";
+import { Spinner } from "@/components/ui/spinner";
 import { toBinaryFiles, type Scene, type StoredFile } from "./drawing-types";
 
 type Props = { id: string; title: string; scene: Scene; files: StoredFile[] };
@@ -112,7 +113,10 @@ export default function Editor({ id, title, scene, files }: Props) {
         name={title}
         renderTopRightUI={() => (
           <div style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13 }}>
-            <span style={{ color: status === "error" ? "#c92a2a" : "#868e96" }}>{label}</span>
+            <span style={{ display: "flex", alignItems: "center", gap: 6, color: status === "error" ? "#c92a2a" : "#868e96" }}>
+              {status === "saving" && <Spinner />}
+              {label}
+            </span>
             <Link href="/" style={{ padding: "6px 10px", borderRadius: 8, background: "#e9ecef", color: "#1e1e1e" }}>
               All drawings
             </Link>
