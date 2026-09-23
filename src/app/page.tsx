@@ -2,6 +2,7 @@ import Link from "next/link";
 import { listDrawings } from "@/lib/store";
 import CopyLink from "@/components/CopyLink";
 import DeleteButton from "@/components/DeleteButton";
+import ImportButton from "@/components/ImportButton";
 import { createDrawing, deleteDrawing, renameDrawing, rotateShareLink, setPublic } from "./actions";
 
 // Reads the store on every request.
@@ -19,10 +20,13 @@ export default async function Dashboard() {
         </form>
       </header>
 
-      <form action={createDrawing} className="mb-8 flex gap-2">
-        <input name="title" placeholder="New drawing title" className="input flex-1" />
-        <button className="btn btn-primary">Create</button>
-      </form>
+      <div className="mb-8 flex flex-wrap gap-2">
+        <form action={createDrawing} className="flex flex-1 gap-2">
+          <input name="title" placeholder="New drawing title" className="input flex-1" />
+          <button className="btn btn-primary">Create</button>
+        </form>
+        <ImportButton />
+      </div>
 
       {drawings.length === 0 && <p className="text-neutral-500">No drawings yet.</p>}
 
