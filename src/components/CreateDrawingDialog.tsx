@@ -17,10 +17,10 @@ function SubmitButton() {
   );
 }
 
-export default function CreateDrawingDialog({ variant }: { variant?: "default" | "outline" }) {
+export default function CreateDrawingDialog() {
   return (
     <Dialog>
-      <DialogTrigger render={<Button variant={variant} />}>
+      <DialogTrigger render={<Button />}>
         <PlusIcon /> New drawing
       </DialogTrigger>
       <DialogContent className="sm:max-w-sm">

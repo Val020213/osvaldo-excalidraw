@@ -1,15 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useDropzone } from "react-dropzone";
 import { UploadIcon } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { importExcalidrawFile } from "@/lib/import-excalidraw";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Spinner } from "@/components/ui/spinner";
 
-export default function ImportDropzone({ className }: { className?: string }) {
+export default function ImportDropzone({
+  icon = <UploadIcon />,
+  title = "Drag a .excalidraw file here",
+  description = "or click to select one",
+  className,
+}: {
+  icon?: ReactNode;
+  title?: string;
+  description?: string;
+  className?: string;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
 
@@ -33,10 +44,10 @@ export default function ImportDropzone({ className }: { className?: string }) {
   });
 
   return (
-    <div
+    <Empty
       {...getRootProps()}
       className={cn(
-        "flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-8 text-center transition-colors outline-none",
+        "cursor-pointer border border-dashed transition-colors outline-none",
         "hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50",
         isDragActive && "border-primary bg-primary/5",
         busy && "cursor-default opacity-70",
@@ -44,13 +55,11 @@ export default function ImportDropzone({ className }: { className?: string }) {
       )}
     >
       <input {...getInputProps()} />
-      <div className="flex size-10 items-center justify-center rounded-lg bg-muted">
-        {busy ? <Spinner className="size-5" /> : <UploadIcon className="size-5" />}
-      </div>
-      <p className="text-sm font-medium">
-        {busy ? "Importing…" : isDragActive ? "Drop the file here" : "Drag a .excalidraw file here"}
-      </p>
-      {!busy && <p className="text-xs text-muted-foreground">or click to select one</p>}
-    </div>
+      <EmptyHeader>
+        <EmptyMedia variant="icon">{busy ? <Spinner /> : isDragActive ? <UploadIcon /> : icon}</EmptyMedia>
+        <EmptyTitle>{busy ? "Importing…" : isDragActive ? "Drop the file here" : title}</EmptyTitle>
+        {!busy && <EmptyDescription>{description}</EmptyDescription>}
+      </EmptyHeader>
+    </Empty>
   );
 }

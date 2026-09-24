@@ -29,6 +29,13 @@ import {
   AlertDialogMedia,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   DropdownMenu,
@@ -79,87 +86,114 @@ export default function DrawingCard({ drawing }: { drawing: DrawingMeta }) {
     toast.success("Link copied");
   }
 
-  return (
-    <Card aria-busy={pending}>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 truncate">
-          <Link href={`/d/${drawing.id}`} className="hover:underline">
-            {drawing.title}
-          </Link>
-          {pending && <Spinner className="text-muted-foreground" />}
-        </CardTitle>
-        <CardDescription suppressHydrationWarning>Edited {timeAgo(drawing.updatedAt)}</CardDescription>
-        <CardAction>
-          <DropdownMenu>
-            <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label="Actions" />}>
-              <MoreHorizontalIcon />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem render={<Link href={`/d/${drawing.id}`} />}>
-                <PencilIcon /> Open editor
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setRenameOpen(true)}>
-                <PencilIcon /> Rename
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              {drawing.isPublic ? (
-                <>
-                  <DropdownMenuItem onClick={copyLink}>
-                    <CopyIcon /> Copy public link
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => run(() => rotateShareLink(drawing.id), "New link created; the old one no longer works")}
-                  >
-                    <RefreshCwIcon /> Replace link
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => run(() => setPublic(drawing.id, false), "Drawing is now private")}>
-                    <LockIcon /> Make private
-                  </DropdownMenuItem>
-                </>
-              ) : (
-                <DropdownMenuItem onClick={() => run(() => setPublic(drawing.id, true), "Drawing is now public")}>
-                  <GlobeIcon /> Make public
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem variant="destructive" onClick={() => setDeleteOpen(true)}>
-                <Trash2Icon /> Delete
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </CardAction>
-      </CardHeader>
-
-      <CardContent className="flex flex-col gap-3">
+  // Rendered by both the "..." dropdown and the right-click context menu.
+  function menuItems(
+    Item: typeof DropdownMenuItem | typeof ContextMenuItem,
+    Separator: typeof DropdownMenuSeparator | typeof ContextMenuSeparator,
+  ) {
+    return (
+      <>
+        <Item render={<Link href={`/d/${drawing.id}`} />}>
+          <PencilIcon /> Open editor
+        </Item>
+        <Item onClick={() => setRenameOpen(true)}>
+          <PencilIcon /> Rename
+        </Item>
+        <Separator />
         {drawing.isPublic ? (
           <>
-            <Badge variant="secondary" className="w-fit">
-              <GlobeIcon /> Public, read-only
-            </Badge>
-            <div className="flex gap-2">
-              <Input readOnly value={sharePath} className="font-mono text-xs" onFocus={(e) => e.target.select()} />
-              <Tooltip>
-                <TooltipTrigger render={<Button variant="outline" size="icon" onClick={copyLink} aria-label="Copy link" />}>
-                  <CopyIcon />
-                </TooltipTrigger>
-                <TooltipContent>Copy link</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger
-                  render={<Button variant="outline" size="icon" render={<a href={sharePath} target="_blank" />} aria-label="Open public view" />}
-                >
-                  <ExternalLinkIcon />
-                </TooltipTrigger>
-                <TooltipContent>Open public view</TooltipContent>
-              </Tooltip>
-            </div>
+            <Item onClick={copyLink}>
+              <CopyIcon /> Copy public link
+            </Item>
+            <Item
+              onClick={() => run(() => rotateShareLink(drawing.id), "New link created; the old one no longer works")}
+            >
+              <RefreshCwIcon /> Replace link
+            </Item>
+            <Item onClick={() => run(() => setPublic(drawing.id, false), "Drawing is now private")}>
+              <LockIcon /> Make private
+            </Item>
           </>
         ) : (
-          <Badge variant="outline" className="w-fit">
-            <LockIcon /> Private
-          </Badge>
+          <Item onClick={() => run(() => setPublic(drawing.id, true), "Drawing is now public")}>
+            <GlobeIcon /> Make public
+          </Item>
         )}
-      </CardContent>
+        <Separator />
+        <Item variant="destructive" onClick={() => setDeleteOpen(true)}>
+          <Trash2Icon /> Delete
+        </Item>
+      </>
+    );
+  }
+
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger
+        render={<Card aria-busy={pending} className="relative transition-colors hover:bg-muted/40" />}
+      >
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 truncate">
+            {/* The link's ::after covers the card, so clicking anywhere opens the editor. */}
+            <Link href={`/d/${drawing.id}`} className="truncate after:absolute after:inset-0">
+              {drawing.title}
+            </Link>
+            {pending && <Spinner className="text-muted-foreground" />}
+          </CardTitle>
+          <CardDescription suppressHydrationWarning>Edited {timeAgo(drawing.updatedAt)}</CardDescription>
+          <CardAction className="relative z-10">
+            <DropdownMenu>
+              <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label="Actions" />}>
+                <MoreHorizontalIcon />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                {menuItems(DropdownMenuItem, DropdownMenuSeparator)}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </CardAction>
+        </CardHeader>
+
+        <CardContent className="flex flex-col gap-3">
+          {drawing.isPublic ? (
+            <>
+              <Badge variant="secondary" className="w-fit">
+                <GlobeIcon /> Public, read-only
+              </Badge>
+              <div className="relative z-10 flex gap-2">
+                <Input readOnly value={sharePath} className="font-mono text-xs" onFocus={(e) => e.target.select()} />
+                <Tooltip>
+                  <TooltipTrigger
+                    render={<Button variant="outline" size="icon" onClick={copyLink} aria-label="Copy link" />}
+                  >
+                    <CopyIcon />
+                  </TooltipTrigger>
+                  <TooltipContent>Copy link</TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        render={<a href={sharePath} target="_blank" />}
+                        aria-label="Open public view"
+                      />
+                    }
+                  >
+                    <ExternalLinkIcon />
+                  </TooltipTrigger>
+                  <TooltipContent>Open public view</TooltipContent>
+                </Tooltip>
+              </div>
+            </>
+          ) : (
+            <Badge variant="outline" className="w-fit">
+              <LockIcon /> Private
+            </Badge>
+          )}
+        </CardContent>
+      </ContextMenuTrigger>
+      <ContextMenuContent className="w-48">{menuItems(ContextMenuItem, ContextMenuSeparator)}</ContextMenuContent>
 
       <Dialog open={renameOpen} onOpenChange={setRenameOpen}>
         <DialogContent className="sm:max-w-sm">
@@ -208,6 +242,6 @@ export default function DrawingCard({ drawing }: { drawing: DrawingMeta }) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </Card>
+    </ContextMenu>
   );
 }

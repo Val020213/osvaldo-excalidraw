@@ -2,11 +2,9 @@ import { LogOutIcon, PenToolIcon } from "lucide-react";
 import { listDrawings } from "@/lib/store";
 import CreateDrawingDialog from "@/components/CreateDrawingDialog";
 import DrawingCard from "@/components/DrawingCard";
-import ImportButton from "@/components/ImportButton";
 import ImportDropzone from "@/components/ImportDropzone";
 import ThemeToggle from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 
 // Reads the store on every request.
 export const dynamic = "force-dynamic";
@@ -38,30 +36,19 @@ export default async function Dashboard() {
               {drawings.filter((d) => d.isPublic).length} public
             </p>
           </div>
-          {drawings.length > 0 && (
-            <div className="flex gap-2">
-              <ImportButton />
-              <CreateDrawingDialog />
-            </div>
-          )}
+          <CreateDrawingDialog />
         </div>
 
         {drawings.length === 0 ? (
-          <Empty className="border border-dashed">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <PenToolIcon />
-              </EmptyMedia>
-              <EmptyTitle>No drawings yet</EmptyTitle>
-              <EmptyDescription>Create a new drawing or import a .excalidraw file.</EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent>
-              <ImportDropzone />
-              <CreateDrawingDialog variant="outline" />
-            </EmptyContent>
-          </Empty>
+          <ImportDropzone
+            className="py-16"
+            icon={<PenToolIcon />}
+            title="No drawings yet"
+            description="Drag a .excalidraw file here or click to import one, or start fresh with New drawing."
+          />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ImportDropzone className="min-h-32 p-4" />
             {drawings.map((d) => (
               <DrawingCard key={d.id} drawing={d} />
             ))}
