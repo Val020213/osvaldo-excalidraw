@@ -7,7 +7,7 @@ export default async function EditPage({ params }: PageProps<"/d/[id]">) {
   const drawing = await getDrawing(id);
   if (!drawing) notFound();
 
-  return <EditorClient id={id} title={drawing.meta.title} scene={drawing.scene} files={drawing.files} />;
+  return <EditorClient id={id} title={drawing.meta.title} scene={drawing.scene} files={drawing.files} revision={drawing.revision} />;
 }
 
 export async function generateMetadata({ params }: PageProps<"/d/[id]">) {
