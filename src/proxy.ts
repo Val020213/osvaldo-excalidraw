@@ -1,11 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
+import { authorizeMcpRequest } from "@/lib/mcp-auth";
 
 // Paths anyone may open. Everything else needs a valid session cookie.
 const PUBLIC_PREFIXES = ["/login", "/api/login", "/share/"];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (pathname === "/api/mcp") {
+    const origin = authorizeMcpRequest(request);
+    return typeof origin === "string" ? NextResponse.next() : origin;
+  }
   if (PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(p))) {
     return NextResponse.next();
   }

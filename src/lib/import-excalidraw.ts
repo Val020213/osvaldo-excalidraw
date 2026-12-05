@@ -36,6 +36,6 @@ export async function importExcalidrawFile(file: File): Promise<string> {
   }
 
   const appState = { viewBackgroundColor: data.appState?.viewBackgroundColor ?? "#ffffff" };
-  await send(`/api/drawings/${id}/scene`, "PUT", { elements, appState });
+  await send(`/api/drawings/${id}/scene`, "PUT", { elements, appState, expectedRevision: 0 });
   return id;
 }

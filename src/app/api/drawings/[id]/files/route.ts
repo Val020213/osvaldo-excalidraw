@@ -17,11 +17,13 @@ export async function POST(request: NextRequest, { params }: RouteContext<"/api/
   ) {
     return NextResponse.json({ error: "Invalid file" }, { status: 400 });
   }
-  await saveFile(id, {
+  const result = await saveFile(id, {
     id: file.id,
     dataURL: file.dataURL,
     mimeType: file.mimeType,
     created: typeof file.created === "number" ? file.created : Date.now(),
   });
+  if (result === "not-found") return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (result === "conflict") return NextResponse.json({ error: "File ID already contains another image" }, { status: 409 });
   return NextResponse.json({ ok: true });
 }
